@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>情绪发泄桶 · 打我出气</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #5c2b2f 0%, #2b181d 58%, #170e12 100%);
+      font-family: 'Noto Serif SC', 'Songti SC', -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow: hidden;
+      color: #3a2626;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(255, 249, 245, 0.96);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1.5px solid rgba(248, 200, 165, 0.45);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #a8564e 0%, #8c413d 100%);
+      color: #fff;
+      padding: 16px 18px;
+      position: relative;
+    }
+
+    .header h1 { font-size: 20px; letter-spacing: 2px; font-weight: 700; }
+    .header .sub { font-size: 11.5px; opacity: 0.9; margin-top: 3px; letter-spacing: 0.5px; }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      background: #f8ebe4;
+      border-bottom: 1px solid rgba(140, 65, 61, 0.12);
+      font-size: 13px;
+      color: #6b4542;
+      font-weight: 600;
+    }
+
+    .count-num {
+      font-size: 20px;
+      color: #a8564e;
+      font-weight: 700;
+      margin: 0 3px;
+    }
+
+    .stage {
+      height: 295px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 8px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #fff5ee 0%, #f3dfd5 100%);
+      cursor: pointer;
+    }
+
+    .rope-wrap {
+      transform-origin: top center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.08s ease-out;
+    }
+
+    .rope {
+      width: 4px;
+      height: 36px;
+      background: repeating-linear-gradient(
+        180deg,
+        #7a5446 0px,
+        #7a5446 6px,
+        #a37a67 6px,
+        #a37a67 10px
+      );
+      border-radius: 2px;
+    }
+
+    .bag {
+      width: 126px;
+      height: 196px;
+      background: linear-gradient(135deg, #c75b4c 0%, #8e322a 65%, #69211b 100%);
+      border-radius: 36px 36px 46px 46px;
+      box-shadow: inset -12px -10px 22px rgba(0, 0, 0, 0.25),
+                  inset 8px 6px 14px rgba(255, 220, 200, 0.25),
+                  0 14px 28px rgba(74, 24, 20, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border: 2px solid #5a1c17;
+    }
+
+    .bag::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      width: 108px;
+      height: 10px;
+      border-top: 2px dashed rgba(255, 235, 220, 0.45);
+      border-bottom: 2px dashed rgba(255, 235, 220, 0.45);
+    }
+
+    .face-box {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #fff4ec;
+      border: 3px solid #f6d4c1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      font-size: 46px;
+    }
+
+    .face-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bag-tag {
+      margin-top: 12px;
+      font-size: 11px;
+      color: rgba(255, 240, 232, 0.9);
+      letter-spacing: 1.5px;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 2px 10px;
+      border-radius: 99px;
+    }
+
+    .swing-left { animation: swingL 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .swing-right { animation: swingR 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes swingL {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-16deg) scale(0.96, 1.03); }
+      50% { transform: rotate(10deg) scale(1.01, 0.99); }
+      75% { transform: rotate(-5deg); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes swingR {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(16deg) scale(0.96, 1.03); }
+      50% { transform: rotate(-10deg) scale(1.01, 0.99); }
+      75% { transform: rotate(5deg); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .pop-text {
+      position: absolute;
+      font-weight: 700;
+      font-size: 18px;
+      color: #c74133;
+      text-shadow: 0 2px 0 #fff, 0 0 8px rgba(255, 220, 180, 0.9);
+      pointer-events: none;
+      animation: floatUp 0.75s ease-out forwards;
+      z-index: 20;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      35% { transform: translate(-50%, -26px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -62px) scale(0.95); }
+    }
+
+    .controls {
+      padding: 16px 20px 20px;
+    }
+
+    .btn-main {
+      width: 100%;
+      background: linear-gradient(135deg, #b85346 0%, #8c382f 100%);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 99px;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 8px 18px rgba(140, 56, 47, 0.35);
+      transition: transform 0.1s;
+    }
+
+    .btn-main:active { transform: scale(0.96); }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-sub {
+      flex: 1;
+      background: #fff;
+      color: #8c413d;
+      border: 1px solid rgba(140, 65, 61, 0.32);
+      padding: 9px 6px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 10, 12, 0.68);
+      z-index: 50;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: #fff9f5;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-box h3 { font-size: 17px; margin-bottom: 10px; color: #3a2626; }
+    .modal-box textarea {
+      width: 100%;
+      height: 92px;
+      border-radius: 12px;
+      border: 1px solid #d9bfb5;
+      padding: 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header">
+      <h1>情绪发泄桶</h1>
+      <div class="sub">烦了就点屏幕打几拳，出完气记得开心 🤍</div>
+    </div>
+
+    <div class="stats">
+      <span>已击打 <span class="count-num" id="count">0</span> 次</span>
+      <span id="moodTag">准备出气中</span>
+    </div>
+
+    <div class="stage" id="stage" onclick="punch(event)">
+      <div class="rope-wrap" id="bagWrap">
+        <div class="rope"></div>
+        <div class="bag">
+          <div class="face-box" id="faceBox">
+            <img src="face.png" alt="me" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+            <span id="defaultEmoji" style="display:none;">😵‍💫</span>
+          </div>
+          <div class="bag-tag">随便打</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-main" onclick="punchCenter()">击打！(Tap to Punch)</button>
+      <div class="btn-row">
+        <button class="btn-sub" onclick="document.getElementById('faceUpload').click()">换我的脸</button>
+        <button class="btn-sub" onclick="openVent()">倒苦水</button>
+        <button class="btn-sub" onclick="resetCount()">清零</button>
+      </div>
+      <input type="file" id="faceUpload" accept="image/*" style="display:none" onchange="changeFace(event)" />
+    </div>
+  </div>
+
+  <div class="modal" id="ventModal">
+    <div class="modal-box">
+      <h3>把坏情绪丢进去</h3>
+      <textarea id="ventText" placeholder="写完点下面，帮你一口气清掉……"></textarea>
+      <button class="btn-main" onclick="dumpVent()">一口气丢掉 🗑️</button>
+      <button class="btn-sub" style="width:100%;margin-top:8px;" onclick="closeVent()">算了先关掉</button>
+    </div>
+  </div>
+
+  <script>
+    let count = 0;
+    let toggle = false;
+    const words = ['POW!', '+1', '击碎坏情绪！', '出气中！', '爽！', '烦人走开', '砰！', '舒服多了吧'];
+
+    function punch(e) {
+      const stage = document.getElementById('stage');
+      const rect = stage.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      triggerHit(x, y);
+    }
+
+    function punchCenter() {
+      const stage = document.getElementById('stage');
+      const x = stage.clientWidth / 2 + (Math.random() - 0.5) * 60;
+      const y = stage.clientHeight / 2 + (Math.random() - 0.5) * 40;
+      triggerHit(x, y);
+    }
+
+    function triggerHit(x, y) {
+      count++;
+      document.getElementById('count').textContent = count;
+
+      const mood = document.getElementById('moodTag');
+      if (count >= 50) mood.textContent = '消气大师 🔥';
+      else if (count >= 20) mood.textContent = '火力全开！';
+      else if (count >= 5) mood.textContent = '发泄中！';
+
+      const wrap = document.getElementById('bagWrap');
+      wrap.classList.remove('swing-left', 'swing-right');
+      void wrap.offsetWidth;
+      wrap.classList.add(toggle ? 'swing-left' : 'swing-right');
+      toggle = !toggle;
+
+      if (navigator.vibrate) navigator.vibrate(25);
+
+      const pop = document.createElement('div');
+      pop.className = 'pop-text';
+      pop.textContent = words[Math.floor(Math.random() * words.length)];
+      pop.style.left = x + 'px';
+      pop.style.top = y + 'px';
+      document.getElementById('stage').appendChild(pop);
+      setTimeout(() => pop.remove(), 750);
+    }
+
+    function changeFace(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('faceBox').innerHTML = `<img src="${e.target.result}" alt="face">`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openVent() {
+      document.getElementById('ventModal').style.display = 'flex';
+    }
+
+    function closeVent() {
+      document.getElementById('ventModal').style.display = 'none';
+    }
+
+    function dumpVent() {
+      const box = document.getElementById('ventText');
+      if (!box.value.trim()) {
+        closeVent();
+        return;
+      }
+      box.value = '';
+      closeVent();
+      punchCenter();
+      document.getElementById('moodTag').textContent = '烦恼已清空 ✨';
+    }
+
+    function resetCount() {
+      count = 0;
+      document.getElementById('count').textContent = '0';
+      document.getElementById('moodTag').textContent = '准备出气中';
+    }
+  </script>
+</body>
+</html>
